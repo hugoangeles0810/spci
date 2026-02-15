@@ -40,7 +40,19 @@ class LOOEnsemblePredictor:
         Returns:
             Self.
         """
-        raise NotImplementedError
+        n = X.shape[0]
+        rng = np.random.RandomState(self.random_state)
+        self.models = []
+        self.bootstrap_indices_: list[set] = []
+
+        for _ in range(self.n_bootstraps):
+            indices = rng.choice(n, size=n, replace=True)
+            model = self.base_model_class(**self.base_model_params)
+            model.fit(X[indices], y[indices])
+            self.models.append(model)
+            self.bootstrap_indices_.append(set(indices.tolist()))
+
+        return self
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         """Predict using ensemble average of all B models.
@@ -51,7 +63,8 @@ class LOOEnsemblePredictor:
         Returns:
             Array of predictions of shape (n_samples,).
         """
-        raise NotImplementedError
+        predictions = np.array([model.predict(X) for model in self.models])
+        return np.mean(predictions, axis=0)
 
     def predict_loo(self, X: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Compute LOO residuals for training data.
@@ -66,4 +79,21 @@ class LOOEnsemblePredictor:
         Returns:
             Array of LOO residuals of shape (n_samples,).
         """
-        raise NotImplementedError
+        n = X.shape[0]
+        # Pre-compute all model predictions
+        all_preds = np.array([model.predict(X) for model in self.models])
+        # Fallback: ensemble average for samples with no OOB models
+        ensemble_mean = np.mean(all_preds, axis=0)
+
+        y_hat_loo = np.empty(n)
+        for i in range(n):
+            oob_mask = [
+                b for b in range(self.n_bootstraps)
+                if i not in self.bootstrap_indices_[b]
+            ]
+            if oob_mask:
+                y_hat_loo[i] = np.mean(all_preds[oob_mask, i])
+            else:
+                y_hat_loo[i] = ensemble_mean[i]
+
+        return y - y_hat_loo

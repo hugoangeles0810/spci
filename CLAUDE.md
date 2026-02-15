@@ -7,6 +7,7 @@ Implementación del método **SPCI (Sequential Predictive Conformal Inference)**
 El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales de Kaggle** (climate, stock DJIA, Apple stock). Es académico y forma parte del curso de Machine Learning.
 
 > Ver [`PAPER.md`](PAPER.md) para un resumen estructurado del paper.
+
 > Ver [`STATUS.md`](STATUS.md) para el estado actual del proyecto. **Actualizar `STATUS.md` cada vez que se hagan progresos en el proyecto** (implementación de módulos, tests, correcciones, etc.).
 
 ## Datasets

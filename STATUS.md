@@ -4,7 +4,7 @@
 
 ## Resumen General
 
-El proyecto se encuentra en **fase de implementación inicial (~25-30% completado)**. La estructura del proyecto, configuración, documentación y módulos esqueleto están listos. Los módulos de utilidades y evaluación parcial funcionan. Los **algoritmos core** (dataset loading, ensemble, QRF, SPCI) están definidos como interfaces pero **no implementados** (`NotImplementedError`).
+El proyecto se encuentra en **fase de implementación (~35-40% completado)**. La estructura del proyecto, configuración, documentación y módulos esqueleto están listos. Los módulos de utilidades, evaluación parcial, carga de datos y **ensemble LOO** funcionan. Los algoritmos core restantes (QRF, SPCI) están definidos como interfaces pero **no implementados** (`NotImplementedError`).
 
 ## Progreso por Componente
 
@@ -16,7 +16,7 @@ El proyecto se encuentra en **fase de implementación inicial (~25-30% completad
 | Utilidades | `src/utils.py` | 100% | ✅ `set_seeds`, `pinball_loss` |
 | Tests utils | `tests/test_utils.py` | 100% | ✅ 6 tests unitarios |
 | Carga de datos | `src/dataset.py` | 100% | ✅ 4 funciones implementadas |
-| Ensemble LOO | `src/ensemble.py` | 10% | ❌ Constructor OK, 3 métodos pendientes |
+| Ensemble LOO | `src/ensemble.py` | 100% | ✅ `fit`, `predict`, `predict_loo` implementados |
 | Estimador QRF | `src/quantile_estimator.py` | 10% | ❌ Constructor OK, 2 métodos pendientes |
 | SPCI (core) | `src/spci.py` | 5% | ❌ Constructor OK, 4 métodos pendientes |
 | Evaluación | `src/evaluate.py` | 75% | ⚠️ Falta `conditional_coverage` |
@@ -49,6 +49,7 @@ El proyecto se encuentra en **fase de implementación inicial (~25-30% completad
 ### Esqueletos/Interfaces
 - [x] Todas las clases y funciones core definidas con firmas, type hints y docstrings
 - [x] Constructores de `SPCI`, `LOOEnsemblePredictor`, `QuantileEstimator` implementados
+- [x] `src/ensemble.py` - `fit()`, `predict()`, `predict_loo()` completamente implementados (bootstrap LOO con fallback)
 
 ## Pasos Pendientes (orden de prioridad)
 
@@ -58,10 +59,10 @@ El proyecto se encuentra en **fase de implementación inicial (~25-30% completad
 - [x] `load_apple(data_dir)` - Cargar datos de Apple stock
 - [x] `prepare_time_series(df, target_col, feature_cols, train_ratio)` - Crear features temporales y split train/test
 
-### 2. Ensemble LOO - `src/ensemble.py`
-- [ ] `LOOEnsemblePredictor.fit(X, y)` - Entrenar B modelos bootstrap
-- [ ] `LOOEnsemblePredictor.predict(X)` - Predicción promedio del ensemble
-- [ ] `LOOEnsemblePredictor.predict_loo(X, y)` - Predicciones LOO para residuos
+### ~~2. Ensemble LOO - `src/ensemble.py`~~ ✅
+- [x] `LOOEnsemblePredictor.fit(X, y)` - Entrenar B modelos bootstrap
+- [x] `LOOEnsemblePredictor.predict(X)` - Predicción promedio del ensemble
+- [x] `LOOEnsemblePredictor.predict_loo(X, y)` - Predicciones LOO para residuos
 
 ### 3. Estimador de cuantiles - `src/quantile_estimator.py`
 - [ ] `QuantileEstimator.fit(X, y)` - Entrenar Quantile Regression Forest
