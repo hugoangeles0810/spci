@@ -11,7 +11,13 @@
       "Bash(ruff check:*)",
       "Bash(python -c:*)",
       "Bash(pytest:*)",
-      "Bash(git init:*)"
+      "Bash(git init:*)",
+      "Bash(kaggle datasets download:*)",
+      "Bash(.venv/bin/kaggle:*)",
+      "Bash(wc:*)",
+      "Bash(ls:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(uv run ruff check:*)"
     ]
   }
 }

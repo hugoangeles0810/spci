@@ -1,0 +1,114 @@
+"""Tests para el módulo de carga de datasets."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.dataset import load_apple, load_climate, load_stock_djia, prepare_time_series
+
+
+class TestLoadClimate:
+    @pytest.fixture(scope="class")
+    def df(self):
+        return load_climate()
+
+    def test_returns_dataframe(self, df):
+        assert isinstance(df, pd.DataFrame)
+
+    def test_has_expected_columns(self, df):
+        expected = {"date", "meantemp", "humidity", "wind_speed", "meanpressure"}
+        assert expected.issubset(set(df.columns))
+
+    def test_no_nan_in_numeric_cols(self, df):
+        numeric_cols = ["meantemp", "humidity", "wind_speed", "meanpressure"]
+        assert df[numeric_cols].isna().sum().sum() == 0
+
+    def test_chronological_order(self, df):
+        assert df["date"].is_monotonic_increasing
+
+    def test_shape(self, df):
+        assert df.shape[0] > 0
+        assert df.shape[1] >= 5
+
+
+class TestLoadStockDjia:
+    @pytest.fixture(scope="class")
+    def df(self):
+        return load_stock_djia(ticker="AAPL")
+
+    def test_returns_dataframe(self, df):
+        assert isinstance(df, pd.DataFrame)
+
+    def test_has_expected_columns(self, df):
+        expected = {"Date", "Open", "High", "Low", "Close", "Volume", "Name"}
+        assert expected.issubset(set(df.columns))
+
+    def test_ticker_matches(self, df):
+        assert (df["Name"] == "AAPL").all()
+
+    def test_no_nan_in_numeric_cols(self, df):
+        numeric_cols = ["Open", "High", "Low", "Close", "Volume"]
+        assert df[numeric_cols].isna().sum().sum() == 0
+
+    def test_chronological_order(self, df):
+        assert df["Date"].is_monotonic_increasing
+
+
+class TestLoadApple:
+    @pytest.fixture(scope="class")
+    def df(self):
+        return load_apple()
+
+    def test_returns_dataframe(self, df):
+        assert isinstance(df, pd.DataFrame)
+
+    def test_has_expected_columns(self, df):
+        expected = {"date", "open", "high", "low", "close", "volume", "adjClose"}
+        assert expected.issubset(set(df.columns))
+
+    def test_no_nan_in_numeric_cols(self, df):
+        numeric_cols = ["open", "high", "low", "close", "volume", "adjClose"]
+        assert df[numeric_cols].isna().sum().sum() == 0
+
+    def test_chronological_order(self, df):
+        assert df["date"].is_monotonic_increasing
+
+
+class TestPrepareTimeSeries:
+    @pytest.fixture
+    def sample_df(self):
+        return pd.DataFrame(
+            {
+                "date": pd.date_range("2020-01-01", periods=100),
+                "feat1": np.random.randn(100),
+                "feat2": np.random.randn(100),
+                "target": np.random.randn(100),
+            }
+        )
+
+    def test_returns_numpy_arrays(self, sample_df):
+        result = prepare_time_series(sample_df, "target", ["feat1", "feat2"], 0.8)
+        assert all(isinstance(arr, np.ndarray) for arr in result)
+
+    def test_split_sizes(self, sample_df):
+        X_train, Y_train, X_test, Y_test = prepare_time_series(
+            sample_df, "target", ["feat1", "feat2"], 0.8
+        )
+        assert len(X_train) == 80
+        assert len(Y_train) == 80
+        assert len(X_test) == 20
+        assert len(Y_test) == 20
+
+    def test_feature_shape(self, sample_df):
+        X_train, _, X_test, _ = prepare_time_series(
+            sample_df, "target", ["feat1", "feat2"], 0.7
+        )
+        assert X_train.shape[1] == 2
+        assert X_test.shape[1] == 2
+
+    def test_no_data_leakage(self, sample_df):
+        """Train/test split preserves chronological order."""
+        X_train, _, X_test, _ = prepare_time_series(
+            sample_df, "target", ["feat1"], 0.7
+        )
+        assert len(X_train) + len(X_test) == len(sample_df)

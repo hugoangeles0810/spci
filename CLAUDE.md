@@ -7,6 +7,7 @@ Implementación del método **SPCI (Sequential Predictive Conformal Inference)**
 El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales de Kaggle** (climate, stock DJIA, Apple stock). Es académico y forma parte del curso de Machine Learning.
 
 > Ver [`PAPER.md`](PAPER.md) para un resumen estructurado del paper.
+> Ver [`STATUS.md`](STATUS.md) para el estado actual del proyecto. **Actualizar `STATUS.md` cada vez que se hagan progresos en el proyecto** (implementación de módulos, tests, correcciones, etc.).
 
 ## Datasets
 
@@ -42,6 +43,7 @@ El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales d
 Proyecto1/
 ├── CLAUDE.md
 ├── PAPER.md                # Resumen estructurado del paper SPCI
+├── STATUS.md               # Estado y progreso del proyecto (mantener actualizado)
 ├── pyproject.toml
 ├── README.md
 ├── 2212.03463v3.pdf        # Paper de referencia (ICML 2023)
@@ -95,3 +97,4 @@ ruff format src/
 - El directorio `data/` y `outputs/` deben estar en `.gitignore`
 - Los notebooks son para exploración; el código final va en `src/`
 - Documentar decisiones de diseño y resultados de experimentos
+- **Actualizar `STATUS.md`** tras cada progreso significativo (módulos implementados, tests añadidos, bugs corregidos)
