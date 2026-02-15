@@ -1,0 +1,30 @@
+# Configuración por defecto para SPCI
+seed: 42
+alpha: 0.1
+window_size: 20
+n_bootstraps: 25
+train_ratio: 0.7
+data_dir: "data"
+output_dir: "outputs"
+
+# Quantile Regression Forest
+qrf:
+  n_estimators: 100
+  min_samples_leaf: 5
+
+# Configuración por dataset
+dataset: "climate"  # Opciones: climate, stock_djia, apple
+
+datasets:
+  climate:
+    target: "meantemp"
+    features: ["humidity", "wind_speed", "meanpressure"]
+
+  stock_djia:
+    target: "Close"
+    features: ["Open", "High", "Low", "Volume"]
+    ticker: "AAPL"
+
+  apple:
+    target: "adjClose"
+    features: ["open", "high", "low", "close", "volume"]

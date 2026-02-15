@@ -1,0 +1,40 @@
+[project]
+name = "spci-project"
+version = "0.1.0"
+description = "Implementación de SPCI (Sequential Predictive Conformal Inference) - Proyecto ML Maestría UTEC"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "quantile-forest",
+    "scipy",
+    "matplotlib",
+    "seaborn",
+    "tqdm",
+    "jupyter",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
