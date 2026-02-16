@@ -42,7 +42,7 @@ El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales d
 
 ```
 Proyecto1/
-├── CLAUDE.md
+├── AGENTS.md
 ├── PAPER.md                # Resumen estructurado del paper SPCI
 ├── STATUS.md               # Estado y progreso del proyecto (mantener actualizado)
 ├── pyproject.toml
@@ -95,7 +95,7 @@ ruff format src/
 
 ## Notas
 
-- El directorio `data/` y `outputs/` deben estar en `.gitignore`
+- El directorio `outputs/` deben estar en `.gitignore`
 - Los notebooks son para exploración; el código final va en `src/`
 - Documentar decisiones de diseño y resultados de experimentos
 - **Actualizar `STATUS.md`** tras cada progreso significativo (módulos implementados, tests añadidos, bugs corregidos)

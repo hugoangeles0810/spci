@@ -11,7 +11,7 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 | Módulo | Archivo | Avance | Estado |
 |--------|---------|--------|--------|
 | Estructura/Config | `pyproject.toml`, `.gitignore`, `configs/default.yaml` | 100% | ✅ Completo |
-| Documentación | `CLAUDE.md`, `PAPER.md`, `README.md` | 100% | ✅ Completo |
+| Documentación | `AGENTS.md`, `PAPER.md`, `README.md` | 100% | ✅ Completo |
 | Datasets (archivos) | `data/` | 100% | ✅ 3 datasets descargados |
 | Utilidades | `src/utils.py` | 100% | ✅ `set_seeds`, `pinball_loss` |
 | Tests utils | `tests/test_utils.py` | 100% | ✅ 6 tests unitarios |
@@ -32,7 +32,7 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 - [x] `configs/default.yaml` con hiperparámetros por defecto
 
 ### Documentación
-- [x] `CLAUDE.md` - Instrucciones del proyecto para el asistente
+- [x] `AGENTS.md` - Instrucciones del proyecto para el asistente
 - [x] `PAPER.md` - Resumen estructurado del paper SPCI (ICML 2023)
 - [x] `README.md` - Descripción general del proyecto
 
