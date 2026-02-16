@@ -4,7 +4,7 @@
 
 ## Resumen General
 
-El proyecto se encuentra en **fase de implementación (~45-50% completado)**. La estructura del proyecto, configuración, documentación y módulos esqueleto están listos. Los módulos de utilidades, evaluación parcial, carga de datos, **ensemble LOO** y **estimador QRF** funcionan. El algoritmo core restante (SPCI) está definido como interfaz pero **no implementado** (`NotImplementedError`).
+El proyecto se encuentra en **fase de experimentación (~75% completado)**. Todos los módulos core están implementados y funcionales: ensemble LOO, estimador QRF, **algoritmo SPCI** y evaluación completa. El pipeline end-to-end (`python -m src.train`) ejecuta correctamente y produce intervalos de predicción con cobertura empírica ~84% en el dataset climate (target 90%).
 
 ## Progreso por Componente
 
@@ -18,9 +18,9 @@ El proyecto se encuentra en **fase de implementación (~45-50% completado)**. La
 | Carga de datos | `src/dataset.py` | 100% | ✅ 4 funciones implementadas |
 | Ensemble LOO | `src/ensemble.py` | 100% | ✅ `fit`, `predict`, `predict_loo` implementados |
 | Estimador QRF | `src/quantile_estimator.py` | 100% | ✅ `fit`, `predict` implementados |
-| SPCI (core) | `src/spci.py` | 5% | ❌ Constructor OK, 4 métodos pendientes |
-| Evaluación | `src/evaluate.py` | 75% | ⚠️ Falta `conditional_coverage` |
-| Pipeline | `src/train.py` | 90% | ⚠️ Funcional, depende de módulos core |
+| SPCI (core) | `src/spci.py` | 100% | ✅ `fit`, `predict_interval`, `update`, `run` implementados |
+| Evaluación | `src/evaluate.py` | 100% | ✅ Todas las funciones implementadas |
+| Pipeline | `src/train.py` | 100% | ✅ Funcional end-to-end |
 
 ## Pasos Completados
 
@@ -42,40 +42,33 @@ El proyecto se encuentra en **fase de implementación (~45-50% completado)**. La
 
 ### Código funcional
 - [x] `src/utils.py` - `set_seeds(seed)` y `pinball_loss(residuals, alpha)` completamente implementados
-- [x] `src/evaluate.py` - `coverage()`, `average_width()`, `plot_intervals()` implementados
+- [x] `src/evaluate.py` - `coverage()`, `average_width()`, `plot_intervals()`, `conditional_coverage()` implementados
 - [x] `src/train.py` - Pipeline completo (`load_config`, `main`) que orquesta todo el flujo
 - [x] `tests/test_utils.py` - 6 tests unitarios (reproducibilidad de seeds, pinball loss)
 
-### Esqueletos/Interfaces
-- [x] Todas las clases y funciones core definidas con firmas, type hints y docstrings
-- [x] Constructores de `SPCI`, `LOOEnsemblePredictor`, `QuantileEstimator` implementados
-- [x] `src/ensemble.py` - `fit()`, `predict()`, `predict_loo()` completamente implementados (bootstrap LOO con fallback)
+### Algoritmo SPCI (Algorithm 1)
+- [x] `SPCI.fit(X_train, Y_train)` - Entrena ensemble, calcula residuos LOO, construye features de ventana deslizante, entrena QRF
+- [x] `SPCI.predict_interval(X_t)` - Genera intervalo con optimización de β via grid search (100 pts)
+- [x] `SPCI.update(Y_t, Y_pred)` - Actualiza historial de residuos
+- [x] `SPCI.run(X_test, Y_test)` - Loop secuencial completo sobre test set
+
+### Resultados preliminares (dataset climate)
+- Cobertura empírica: **83.9%** (target 90%)
+- Ancho promedio: **5.08**
+- Plot guardado en `outputs/climate_intervals.png`
+
+### Módulos completados previamente
+- [x] `src/dataset.py` - 4 funciones de carga/preprocesamiento
+- [x] `src/ensemble.py` - `fit()`, `predict()`, `predict_loo()` (bootstrap LOO con fallback)
+- [x] `src/quantile_estimator.py` - `fit()`, `predict()` (wrapper QRF)
 
 ## Pasos Pendientes (orden de prioridad)
 
 ### ~~1. Carga de datos - `src/dataset.py`~~ ✅
-- [x] `load_climate(data_dir)` - Cargar y preprocesar datos climáticos de Delhi
-- [x] `load_stock_djia(data_dir, ticker)` - Cargar datos de una acción DJIA
-- [x] `load_apple(data_dir)` - Cargar datos de Apple stock
-- [x] `prepare_time_series(df, target_col, feature_cols, train_ratio)` - Crear features temporales y split train/test
-
 ### ~~2. Ensemble LOO - `src/ensemble.py`~~ ✅
-- [x] `LOOEnsemblePredictor.fit(X, y)` - Entrenar B modelos bootstrap
-- [x] `LOOEnsemblePredictor.predict(X)` - Predicción promedio del ensemble
-- [x] `LOOEnsemblePredictor.predict_loo(X, y)` - Predicciones LOO para residuos
-
 ### ~~3. Estimador de cuantiles - `src/quantile_estimator.py`~~ ✅
-- [x] `QuantileEstimator.fit(X, y)` - Entrenar Quantile Regression Forest (validación de inputs, marca _is_fitted)
-- [x] `QuantileEstimator.predict(X, quantiles)` - Predecir cuantiles condicionales (soporta list y ndarray)
-
-### 4. Algoritmo SPCI - `src/spci.py`
-- [ ] `SPCI.fit(X_train, Y_train)` - Fase de entrenamiento (Algorithm 1, offline)
-- [ ] `SPCI.predict_interval(X_t)` - Generar intervalo de predicción para t+1
-- [ ] `SPCI.update(Y_t, Y_pred)` - Actualizar residuos y re-entrenar QRF
-- [ ] `SPCI.run(X_test, Y_test)` - Loop secuencial completo (Algorithm 1, online)
-
-### 5. Evaluación restante - `src/evaluate.py`
-- [ ] `conditional_coverage(Y_true, lower, upper, n_bins)` - Cobertura condicional por segmentos
+### ~~4. Algoritmo SPCI - `src/spci.py`~~ ✅
+### ~~5. Evaluación restante - `src/evaluate.py`~~ ✅
 
 ### 6. Tests unitarios
 - [x] Tests para `src/dataset.py` - 18 tests (✅ all passing)
@@ -85,11 +78,11 @@ El proyecto se encuentra en **fase de implementación (~45-50% completado)**. La
 - [ ] Tests para `src/evaluate.py` (conditional_coverage)
 
 ### 7. Experimentación
-- [ ] Notebook de exploración por dataset
 - [ ] Ejecución de SPCI en los 3 datasets
-- [ ] Análisis de resultados (cobertura, ancho de intervalos)
+- [ ] Análisis de resultados (cobertura, ancho de intervalos, conditional coverage)
 - [ ] Comparación con baselines (EnbPI, AdaptiveCI, split conformal)
 - [ ] Visualizaciones finales
+- [ ] Notebook de exploración por dataset
 
 ## Dependencias entre Componentes
 
@@ -100,11 +93,3 @@ utils.py ────────┘                                            
                                                                                 ▼
                                                                           evaluate.py
 ```
-
-**Orden de implementación recomendado:**
-1. `dataset.py` (sin dependencias internas)
-2. `ensemble.py` (usa datos de dataset)
-3. `quantile_estimator.py` (usa residuos del ensemble)
-4. `spci.py` (integra ensemble + QRF)
-5. `evaluate.py` (completa conditional_coverage)
-6. Tests y notebooks

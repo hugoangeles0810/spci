@@ -51,7 +51,15 @@ def conditional_coverage(
     Returns:
         Tuple of (bin_coverages, bin_edges).
     """
-    raise NotImplementedError
+    n = len(Y_true)
+    bin_edges = np.linspace(0, n, n_bins + 1, dtype=int)
+    bin_coverages = np.empty(n_bins)
+
+    for i in range(n_bins):
+        start, end = bin_edges[i], bin_edges[i + 1]
+        bin_coverages[i] = coverage(Y_true[start:end], lower[start:end], upper[start:end])
+
+    return bin_coverages, bin_edges
 
 
 def plot_intervals(

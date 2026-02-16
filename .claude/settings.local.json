@@ -17,7 +17,9 @@
       "Bash(wc:*)",
       "Bash(ls:*)",
       "Bash(python -m pytest:*)",
-      "Bash(uv run ruff check:*)"
+      "Bash(uv run ruff check:*)",
+      "Bash(python -m src.train:*)",
+      "Bash(MPLBACKEND=Agg python:*)"
     ]
   }
 }
