@@ -15,8 +15,10 @@ uv pip install -e ".[dev]"
 
 ## Uso
 
+### Script
+
 ```bash
-# Entrenamiento y evaluación
+# Entrenamiento y evaluación (todos los datasets)
 python -m src.train
 
 # Tests
@@ -27,8 +29,18 @@ ruff check src/
 ruff format src/
 ```
 
+### Notebook
+
+El notebook [`notebooks/spci_documentation.ipynb`](notebooks/spci_documentation.ipynb) contiene la documentación interactiva completa del proyecto:
+
+- Fundamentos teóricos de SPCI y EnbPI
+- Código fuente de cada componente (mostrado dinámicamente con `inspect.getsource()`)
+- Exploración y visualización de los 3 datasets
+- Ejecución del pipeline completo (SPCI vs EnbPI)
+- Tabla comparativa de resultados, gráficos de intervalos, cobertura condicional y conclusiones
+
 ## Datasets
 
-- **Daily Climate (Delhi)**: Datos climáticos diarios (2013–2017)
-- **DJIA 30 Stock**: Precios diarios de acciones (2006–2018)
-- **Apple Stock Prices**: Precios de AAPL (2015–2020)
+- **Daily Climate (Delhi)**: Datos climáticos diarios (2013–2017). Target: `meantemp`
+- **Air Quality (UCI)**: Datos horarios de calidad del aire (~9,357 registros). Target: `CO(GT)`
+- **Energy Consumption (PJM-AEP)**: Consumo energético horario resampleado a diario (~5,000 registros). Target: `consumption`
