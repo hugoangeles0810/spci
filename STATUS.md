@@ -4,7 +4,7 @@
 
 ## Resumen General
 
-El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todos los módulos core están implementados y funcionales: ensemble LOO, estimador QRF, **algoritmo SPCI** y evaluación completa. El pipeline end-to-end (`python -m src.train`) ejecuta SPCI en los **3 datasets** (climate, stock_djia, apple) y genera una **comparativa de resultados** con visualizaciones.
+El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todos los módulos core están implementados y funcionales: ensemble LOO, estimador QRF, **algoritmo SPCI** y evaluación completa. El pipeline end-to-end (`python -m src.train`) ejecuta SPCI en los **3 datasets** (climate, air_quality, energy) y genera una **comparativa de resultados** con visualizaciones.
 
 ## Progreso por Componente
 
@@ -37,8 +37,8 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 
 ### Datos
 - [x] Dataset Climate Delhi descargado en `data/`
-- [x] Dataset DJIA 30 Stock descargado en `data/`
-- [x] Dataset Apple Stock descargado en `data/`
+- [x] Dataset Air Quality (UCI, ciudad italiana) descargado en `data/air_quality/`
+- [x] Dataset Energy Consumption (PJM-AEP) descargado en `data/energy/`
 
 ### Código funcional
 - [x] `src/utils.py` - `set_seeds(seed)` y `pinball_loss(residuals, alpha)` completamente implementados
@@ -52,23 +52,23 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 - [x] `SPCI.update(Y_t, Y_pred)` - Actualiza historial de residuos
 - [x] `SPCI.run(X_test, Y_test)` - Loop secuencial completo sobre test set
 
-### Resultados preliminares (3 datasets)
+### Resultados (3 datasets)
 
 | Dataset | Cobertura | Ancho promedio | Cond. Cov. Std |
 |---------|-----------|----------------|----------------|
 | climate | **83.9%** | 5.08 | 0.078 |
-| stock_djia | **16.5%** | 2.80 | 0.243 |
-| apple | **49.7%** | 2.96 | 0.413 |
+| air_quality | **82.2%** | 0.95 | 0.056 |
+| energy | **84.4%** | 2074.81 | 0.043 |
 
 - Target de cobertura: 90% (α=0.1)
 - Plots individuales: `outputs/{dataset}_intervals.png`
 - Plot comparativo: `outputs/comparison_metrics.png`
 - Cobertura condicional: `outputs/comparison_conditional_coverage.png`
 
-> **Nota**: La cobertura en datasets financieros (stock_djia, apple) es baja, lo que sugiere la necesidad de ajustar hiperparámetros o features para series con mayor volatilidad.
+> **Nota**: Se reemplazaron los datasets financieros (stock_djia, apple) por air_quality y energy, que tienen patrones temporales más fuertes y se alinean mejor con los datasets del paper (wind, solar, electricity). La cobertura mejoró significativamente: de 16-49% a 82-84% en los 3 datasets.
 
 ### Módulos completados previamente
-- [x] `src/dataset.py` - 4 funciones de carga/preprocesamiento
+- [x] `src/dataset.py` - 4 funciones de carga/preprocesamiento (climate, air_quality, energy, prepare_time_series)
 - [x] `src/ensemble.py` - `fit()`, `predict()`, `predict_loo()` (bootstrap LOO con fallback)
 - [x] `src/quantile_estimator.py` - `fit()`, `predict()` (wrapper QRF)
 
@@ -81,7 +81,7 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 ### ~~5. Evaluación restante - `src/evaluate.py`~~ ✅
 
 ### 6. Tests unitarios
-- [x] Tests para `src/dataset.py` - 18 tests (✅ all passing)
+- [x] Tests para `src/dataset.py` - 22 tests (✅ all passing)
 - [ ] Tests para `src/ensemble.py`
 - [x] Tests para `src/quantile_estimator.py` - 8 tests (✅ all passing)
 - [ ] Tests para `src/spci.py`

@@ -13,7 +13,7 @@ qrf:
   min_samples_leaf: 5
 
 # Configuración por dataset
-dataset: "climate"  # Opciones: climate, stock_djia, apple
+dataset: "climate"  # Opciones: climate, air_quality, energy
 run_all: true  # Si true, ejecutar SPCI en los 3 datasets y generar comparativa
 
 datasets:
@@ -21,11 +21,10 @@ datasets:
     target: "meantemp"
     features: ["humidity", "wind_speed", "meanpressure"]
 
-  stock_djia:
-    target: "Close"
-    features: ["Open", "High", "Low", "Volume"]
-    ticker: "AAPL"
+  air_quality:
+    target: "CO(GT)"
+    features: ["PT08.S1(CO)", "PT08.S2(NMHC)", "PT08.S3(NOx)", "PT08.S4(NO2)", "PT08.S5(O3)", "T", "RH", "AH"]
 
-  apple:
-    target: "adjClose"
-    features: ["open", "high", "low", "close", "volume"]
+  energy:
+    target: "consumption"
+    features: ["day_of_week", "month", "lag_1", "lag_7"]

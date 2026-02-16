@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.dataset import load_apple, load_climate, load_stock_djia, prepare_time_series
+from src.dataset import load_air_quality, load_climate, load_energy, prepare_time_series
 
 
 class TestLoadClimate:
@@ -31,47 +31,98 @@ class TestLoadClimate:
         assert df.shape[1] >= 5
 
 
-class TestLoadStockDjia:
+class TestLoadAirQuality:
     @pytest.fixture(scope="class")
     def df(self):
-        return load_stock_djia(ticker="AAPL")
+        return load_air_quality()
 
     def test_returns_dataframe(self, df):
         assert isinstance(df, pd.DataFrame)
 
     def test_has_expected_columns(self, df):
-        expected = {"Date", "Open", "High", "Low", "Close", "Volume", "Name"}
+        expected = {
+            "datetime",
+            "CO(GT)",
+            "PT08.S1(CO)",
+            "PT08.S2(NMHC)",
+            "PT08.S3(NOx)",
+            "PT08.S4(NO2)",
+            "PT08.S5(O3)",
+            "T",
+            "RH",
+            "AH",
+        }
         assert expected.issubset(set(df.columns))
 
-    def test_ticker_matches(self, df):
-        assert (df["Name"] == "AAPL").all()
-
     def test_no_nan_in_numeric_cols(self, df):
-        numeric_cols = ["Open", "High", "Low", "Close", "Volume"]
+        numeric_cols = [
+            "CO(GT)",
+            "PT08.S1(CO)",
+            "PT08.S2(NMHC)",
+            "PT08.S3(NOx)",
+            "PT08.S4(NO2)",
+            "PT08.S5(O3)",
+            "T",
+            "RH",
+            "AH",
+        ]
         assert df[numeric_cols].isna().sum().sum() == 0
+
+    def test_no_sentinel_minus_200(self, df):
+        numeric_cols = [
+            "CO(GT)",
+            "PT08.S1(CO)",
+            "PT08.S2(NMHC)",
+            "PT08.S3(NOx)",
+            "PT08.S4(NO2)",
+            "PT08.S5(O3)",
+            "T",
+            "RH",
+            "AH",
+        ]
+        for col in numeric_cols:
+            assert (df[col] != -200).all(), f"Column {col} still contains -200"
 
     def test_chronological_order(self, df):
-        assert df["Date"].is_monotonic_increasing
+        assert df["datetime"].is_monotonic_increasing
+
+    def test_shape(self, df):
+        assert df.shape[0] > 1000
+        assert df.shape[1] >= 10
 
 
-class TestLoadApple:
+class TestLoadEnergy:
     @pytest.fixture(scope="class")
     def df(self):
-        return load_apple()
+        return load_energy()
 
     def test_returns_dataframe(self, df):
         assert isinstance(df, pd.DataFrame)
 
     def test_has_expected_columns(self, df):
-        expected = {"date", "open", "high", "low", "close", "volume", "adjClose"}
+        expected = {"date", "consumption", "day_of_week", "month", "lag_1", "lag_7"}
         assert expected.issubset(set(df.columns))
 
-    def test_no_nan_in_numeric_cols(self, df):
-        numeric_cols = ["open", "high", "low", "close", "volume", "adjClose"]
-        assert df[numeric_cols].isna().sum().sum() == 0
+    def test_no_nan(self, df):
+        cols = ["consumption", "day_of_week", "month", "lag_1", "lag_7"]
+        assert df[cols].isna().sum().sum() == 0
 
     def test_chronological_order(self, df):
         assert df["date"].is_monotonic_increasing
+
+    def test_daily_frequency(self, df):
+        diffs = df["date"].diff().dropna()
+        assert (diffs == pd.Timedelta(days=1)).all()
+
+    def test_lag_validity(self, df):
+        # lag_1 debería ser el consumo del día anterior
+        for i in range(1, min(10, len(df))):
+            assert df["lag_1"].iloc[i] == pytest.approx(
+                df["consumption"].iloc[i - 1]
+            )
+
+    def test_shape(self, df):
+        assert df.shape[0] > 1000
 
 
 class TestPrepareTimeSeries:

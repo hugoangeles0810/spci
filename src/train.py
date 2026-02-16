@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from src.dataset import load_apple, load_climate, load_stock_djia, prepare_time_series
+from src.dataset import load_air_quality, load_climate, load_energy, prepare_time_series
 from src.ensemble import LOOEnsemblePredictor
 from src.evaluate import (
     average_width,
@@ -21,11 +21,11 @@ from src.utils import set_seeds
 
 DATASET_LOADERS = {
     "climate": load_climate,
-    "stock_djia": load_stock_djia,
-    "apple": load_apple,
+    "air_quality": load_air_quality,
+    "energy": load_energy,
 }
 
-ALL_DATASETS = ["climate", "stock_djia", "apple"]
+ALL_DATASETS = ["climate", "air_quality", "energy"]
 
 
 def load_config(config_path: str | Path = "configs/default.yaml") -> dict:
@@ -58,10 +58,7 @@ def run_single_dataset(dataset_name: str, config: dict) -> dict:
 
     # Cargar datos
     loader = DATASET_LOADERS[dataset_name]
-    loader_kwargs = {"data_dir": config.get("data_dir", "data")}
-    if "ticker" in dataset_config:
-        loader_kwargs["ticker"] = dataset_config["ticker"]
-    df = loader(**loader_kwargs)
+    df = loader(data_dir=config.get("data_dir", "data"))
 
     target_col = dataset_config["target"]
     feature_cols = dataset_config["features"]

@@ -4,7 +4,7 @@
 
 Implementación del método **SPCI (Sequential Predictive Conformal Inference)** propuesto en el paper `2212.03463v3.pdf` (Chen Xu, Yao Xie - ICML 2023). SPCI es un algoritmo de conformal prediction libre de distribución para series temporales que explota la dependencia temporal entre residuos de predicción mediante regresión de cuantiles (QRF).
 
-El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales de Kaggle** (climate, stock DJIA, Apple stock). Es académico y forma parte del curso de Machine Learning.
+El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales de Kaggle** (climate, air quality, energy consumption). Es académico y forma parte del curso de Machine Learning.
 
 > Ver [`PAPER.md`](PAPER.md) para un resumen estructurado del paper.
 
@@ -15,8 +15,8 @@ El proyecto implementa SPCI y lo evalúa con **3 datasets de series temporales d
 | Dataset | Fuente Kaggle | Descripción | Target |
 |---|---|---|---|
 | Daily Climate (Delhi) | `sumanthvrao/daily-climate-time-series-data` | Datos climáticos diarios de Delhi, India (2013–2017). Cols: `meantemp`, `humidity`, `wind_speed`, `meanpressure` | `meantemp` |
-| DJIA 30 Stock (1 acción) | `szrlee/stock-time-series-20050101-to-20171231` | Precios diarios de acciones DJIA (2006–2018). Cols: `Date`, `Open`, `High`, `Low`, `Close`, `Volume`, `Name`. Se usa **una sola acción** representativa | `Close` |
-| Apple Stock Prices | `suyashlakhani/apple-stock-prices-20152020` | Precios de AAPL (2015–2020). Cols: `open`, `high`, `low`, `close`, `volume`, `adjClose`, etc. | `adjClose` |
+| Air Quality (UCI) | `fedesoriano/air-quality-data-set` | Datos horarios de calidad del aire de una ciudad italiana (~9,357 registros). Cols: `CO(GT)`, `PT08.S1-S5`, `T`, `RH`, `AH` | `CO(GT)` |
+| Energy Consumption (PJM-AEP) | `robikscube/hourly-energy-consumption` | Consumo energético horario resampleado a diario (~5,000 registros). Features temporales: `day_of_week`, `month`, `lag_1`, `lag_7` | `consumption` |
 
 ## Stack Tecnológico
 
@@ -55,7 +55,7 @@ Proyecto1/
 │   ├── ensemble.py         # LOO ensemble predictors
 │   ├── train.py            # Loop de entrenamiento y predicción secuencial
 │   ├── evaluate.py         # Evaluación: cobertura, ancho de intervalos, métricas
-│   ├── dataset.py          # Carga y preprocesamiento de datos (climate, stock_djia, apple)
+│   ├── dataset.py          # Carga y preprocesamiento de datos (climate, air_quality, energy)
 │   └── utils.py            # Utilidades generales
 ├── notebooks/              # Notebooks de experimentación
 ├── configs/                # Archivos de configuración/hiperparámetros
