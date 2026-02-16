@@ -95,19 +95,20 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 ### ~~5. Evaluación restante - `src/evaluate.py`~~ ✅
 
 ### 6. Tests unitarios
-- [x] Tests para `src/dataset.py` - 22 tests (✅ all passing)
+- [x] Tests para `src/utils.py` - 6 tests (`tests/test_utils.py`)
+- [x] Tests para `src/dataset.py` - 22 tests (`tests/test_dataset.py`)
+- [x] Tests para `src/quantile_estimator.py` - 8 tests (`tests/test_quantile_estimator.py`)
 - [ ] Tests para `src/ensemble.py`
-- [x] Tests para `src/quantile_estimator.py` - 8 tests (✅ all passing)
 - [ ] Tests para `src/spci.py`
-- [ ] Tests para `src/evaluate.py` (conditional_coverage)
+- [ ] Tests para `src/enbpi.py`
+- [ ] Tests para `src/evaluate.py`
 
 ### 7. Experimentación
 - [x] Ejecución de SPCI en los 3 datasets
 - [x] Análisis de resultados (cobertura, ancho de intervalos, conditional coverage)
 - [x] Visualizaciones comparativas (barras de métricas + cobertura condicional)
 - [x] Comparación con baseline EnbPI (Xu & Xie, 2021)
-- [ ] Comparación con baselines adicionales (AdaptiveCI, split conformal)
-- [ ] Notebook de exploración por dataset
+- [x] Notebook de documentación SPCI (`notebooks/spci_documentation.ipynb`) - Documenta implementación, muestra código dinámico con `inspect.getsource()`, ejecuta pipeline en 3 datasets, compara SPCI vs EnbPI
 
 ## Dependencias entre Componentes
 
