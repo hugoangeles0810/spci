@@ -20,7 +20,8 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 | Estimador QRF | `src/quantile_estimator.py` | 100% | ✅ `fit`, `predict` implementados |
 | SPCI (core) | `src/spci.py` | 100% | ✅ `fit`, `predict_interval`, `update`, `run` implementados |
 | Evaluación | `src/evaluate.py` | 100% | ✅ Todas las funciones implementadas |
-| Pipeline | `src/train.py` | 100% | ✅ Multi-dataset con comparativa |
+| EnbPI (baseline) | `src/enbpi.py` | 100% | ✅ `fit`, `predict_interval`, `update`, `run` implementados |
+| Pipeline | `src/train.py` | 100% | ✅ Multi-dataset, multi-método con comparativa |
 
 ## Pasos Completados
 
@@ -46,22 +47,35 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 - [x] `src/train.py` - Pipeline completo (`load_config`, `main`) que orquesta todo el flujo
 - [x] `tests/test_utils.py` - 6 tests unitarios (reproducibilidad de seeds, pinball loss)
 
+### EnbPI (Baseline)
+- [x] `EnbPI.fit(X_train, Y_train)` - Entrena ensemble, calcula residuos LOO, guarda últimos w
+- [x] `EnbPI.predict_interval(X_t)` - Intervalo simétrico con `np.quantile(|residuos[-w:]|, 1-α)`
+- [x] `EnbPI.update(Y_t, Y_pred)` - Actualiza historial de residuos
+- [x] `EnbPI.run(X_test, Y_test)` - Loop secuencial completo sobre test set
+- [x] Pipeline multi-método: `train.py` ejecuta SPCI + EnbPI por dataset con deepcopy del ensemble
+- [x] Plots comparativos: barras agrupadas por método, cobertura condicional con estilos de línea
+
 ### Algoritmo SPCI (Algorithm 1)
 - [x] `SPCI.fit(X_train, Y_train)` - Entrena ensemble, calcula residuos LOO, construye features de ventana deslizante, entrena QRF
 - [x] `SPCI.predict_interval(X_t)` - Genera intervalo con optimización de β via grid search (100 pts)
 - [x] `SPCI.update(Y_t, Y_pred)` - Actualiza historial de residuos
 - [x] `SPCI.run(X_test, Y_test)` - Loop secuencial completo sobre test set
 
-### Resultados (3 datasets)
+### Resultados comparativos SPCI vs EnbPI (3 datasets)
 
-| Dataset | Cobertura | Ancho promedio | Cond. Cov. Std |
-|---------|-----------|----------------|----------------|
-| climate | **83.9%** | 5.08 | 0.078 |
-| air_quality | **82.2%** | 0.95 | 0.056 |
-| energy | **84.4%** | 2074.81 | 0.043 |
+| Dataset | Método | Cobertura | Width/Std | Cond. Cov. Std |
+|---------|--------|-----------|-----------|----------------|
+| climate | **SPCI** | 83.9% | **0.72** | 0.078 |
+| climate | EnbPI | 84.1% | 1.23 | 0.064 |
+| air_quality | **SPCI** | 82.2% | **0.67** | 0.056 |
+| air_quality | EnbPI | 85.1% | 1.20 | 0.012 |
+| energy | **SPCI** | 84.4% | **1.12** | 0.043 |
+| energy | EnbPI | 86.1% | 1.22 | 0.016 |
 
 - Target de cobertura: 90% (α=0.1)
-- Plots individuales: `outputs/{dataset}_intervals.png`
+- SPCI produce intervalos significativamente más estrechos (Width/Std menor) que EnbPI en todos los datasets
+- EnbPI tiene cobertura condicional más uniforme (menor Cond. Cov. Std) gracias a intervalos simétricos más amplios
+- Plots individuales: `outputs/{dataset}_{method}_intervals.png`
 - Plot comparativo: `outputs/comparison_metrics.png`
 - Cobertura condicional: `outputs/comparison_conditional_coverage.png`
 
@@ -91,7 +105,8 @@ El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todo
 - [x] Ejecución de SPCI en los 3 datasets
 - [x] Análisis de resultados (cobertura, ancho de intervalos, conditional coverage)
 - [x] Visualizaciones comparativas (barras de métricas + cobertura condicional)
-- [ ] Comparación con baselines (EnbPI, AdaptiveCI, split conformal)
+- [x] Comparación con baseline EnbPI (Xu & Xie, 2021)
+- [ ] Comparación con baselines adicionales (AdaptiveCI, split conformal)
 - [ ] Notebook de exploración por dataset
 
 ## Dependencias entre Componentes

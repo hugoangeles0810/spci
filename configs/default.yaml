@@ -6,6 +6,7 @@ n_bootstraps: 25
 train_ratio: 0.7
 data_dir: "data"
 output_dir: "outputs"
+methods: ["spci", "enbpi"]  # Métodos a comparar
 
 # Quantile Regression Forest
 qrf:

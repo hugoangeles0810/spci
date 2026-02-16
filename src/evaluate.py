@@ -69,7 +69,7 @@ def plot_intervals(
     Y_pred: np.ndarray,
     lower: np.ndarray,
     upper: np.ndarray,
-    title: str = "SPCI Prediction Intervals",
+    title: str = "Prediction Intervals",
     save_path: str | None = None,
 ) -> None:
     """Plot prediction intervals with true and predicted values.
@@ -105,39 +105,87 @@ def plot_comparison_bar(
     alpha: float,
     save_path: str | None = None,
 ) -> None:
-    """Plot bar charts comparing coverage and average width across datasets.
+    """Plot grouped bar charts comparing coverage and width/std across methods.
+
+    Bars are grouped by dataset, with different colors per method.
 
     Args:
-        results: List of result dicts with keys 'name', 'coverage', 'average_width'.
+        results: List of result dicts with keys 'name', 'method',
+            'coverage', 'average_width', 'y_test_std'.
         alpha: Significance level (for target coverage line).
         save_path: If provided, save the figure to this path.
     """
-    names = [r["name"] for r in results]
-    coverages = [r["coverage"] for r in results]
-    colors = ["tab:blue", "tab:orange", "tab:green", "tab:red"][:len(names)]
+    # Extraer datasets y métodos únicos (preservando orden)
+    datasets = list(dict.fromkeys(r["name"] for r in results))
+    methods = list(dict.fromkeys(r["method"] for r in results))
+    n_datasets = len(datasets)
+    n_methods = len(methods)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+    method_colors = {
+        "spci": "tab:blue",
+        "enbpi": "tab:orange",
+    }
+    # Fallback para métodos no conocidos
+    extra_colors = ["tab:green", "tab:red", "tab:purple"]
+    for i, m in enumerate(methods):
+        if m not in method_colors:
+            method_colors[m] = extra_colors[i % len(extra_colors)]
+
+    # Organizar datos en lookup
+    lookup = {(r["name"], r["method"]): r for r in results}
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+
+    bar_width = 0.35
+    x = np.arange(n_datasets)
+
+    for j, method in enumerate(methods):
+        coverages = [lookup[(ds, method)]["coverage"] for ds in datasets]
+        norm_widths = [
+            lookup[(ds, method)]["average_width"] / lookup[(ds, method)]["y_test_std"]
+            for ds in datasets
+        ]
+        offset = (j - (n_methods - 1) / 2) * bar_width
+        color = method_colors[method]
+
+        # Cobertura
+        bars1 = ax1.bar(
+            x + offset, coverages, bar_width,
+            label=method.upper(), color=color, alpha=0.8,
+        )
+        for bar, val in zip(bars1, coverages):
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2, val + 0.01,
+                f"{val:.3f}", ha="center", va="bottom", fontsize=9,
+            )
+
+        # Ancho normalizado
+        bars2 = ax2.bar(
+            x + offset, norm_widths, bar_width,
+            label=method.upper(), color=color, alpha=0.8,
+        )
+        for bar, val in zip(bars2, norm_widths):
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2, val + 0.01,
+                f"{val:.2f}", ha="center", va="bottom", fontsize=9,
+            )
 
     # Cobertura
-    bars1 = ax1.bar(names, coverages, color=colors, alpha=0.8)
     target_label = f"Target ({1 - alpha:.0%})"
     ax1.axhline(y=1 - alpha, color="red", linestyle="--", label=target_label)
     ax1.set_ylabel("Cobertura empírica")
-    ax1.set_title("Cobertura por dataset")
+    ax1.set_title("Cobertura por dataset y método")
     ax1.set_ylim(0, 1.05)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(datasets)
     ax1.legend()
-    for bar, val in zip(bars1, coverages):
-        ax1.text(bar.get_x() + bar.get_width() / 2, val + 0.01, f"{val:.3f}",
-                 ha="center", va="bottom", fontsize=10)
 
-    # Ancho normalizado (width / std del target)
-    norm_widths = [r["average_width"] / r["y_test_std"] for r in results]
-    bars2 = ax2.bar(names, norm_widths, color=colors, alpha=0.8)
+    # Ancho normalizado
     ax2.set_ylabel("Ancho / Std(Y)")
-    ax2.set_title("Ancho normalizado de intervalos por dataset")
-    for bar, val in zip(bars2, norm_widths):
-        ax2.text(bar.get_x() + bar.get_width() / 2, val + 0.01, f"{val:.2f}",
-                 ha="center", va="bottom", fontsize=10)
+    ax2.set_title("Ancho normalizado por dataset y método")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(datasets)
+    ax2.legend()
 
     plt.tight_layout()
     if save_path:
@@ -150,29 +198,50 @@ def plot_conditional_coverage_comparison(
     alpha: float,
     save_path: str | None = None,
 ) -> None:
-    """Plot conditional coverage across time bins for each dataset.
+    """Plot conditional coverage across time bins for each dataset+method.
+
+    Uses solid lines for SPCI and dashed for EnbPI (or other methods).
 
     Args:
-        results: List of result dicts with keys 'name',
+        results: List of result dicts with keys 'name', 'method',
             'conditional_coverage', 'bin_edges'.
         alpha: Significance level (for target coverage line).
         save_path: If provided, save the figure to this path.
     """
     fig, ax = plt.subplots(figsize=(10, 5))
-    colors = ["tab:blue", "tab:orange", "tab:green", "tab:red"]
 
-    for i, r in enumerate(results):
+    dataset_colors = {}
+    color_cycle = ["tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple"]
+    color_idx = 0
+
+    method_styles = {"spci": "-", "enbpi": "--"}
+
+    for r in results:
+        ds = r["name"]
+        method = r["method"]
+
+        if ds not in dataset_colors:
+            dataset_colors[ds] = color_cycle[color_idx % len(color_cycle)]
+            color_idx += 1
+
         cov = r["conditional_coverage"]
         n_bins = len(cov)
-        ax.plot(range(n_bins), cov, marker="o", color=colors[i % len(colors)],
-                label=r["name"], linewidth=1.5)
+        linestyle = method_styles.get(method, "-.")
+        label = f"{ds} ({method.upper()})"
 
-    ax.axhline(y=1 - alpha, color="red", linestyle="--", linewidth=1,
-               label=f"Target ({1 - alpha:.0%})")
+        ax.plot(
+            range(n_bins), cov, marker="o", color=dataset_colors[ds],
+            linestyle=linestyle, label=label, linewidth=1.5,
+        )
+
+    ax.axhline(
+        y=1 - alpha, color="red", linestyle="--", linewidth=1,
+        label=f"Target ({1 - alpha:.0%})",
+    )
     ax.set_xlabel("Bin temporal")
     ax.set_ylabel("Cobertura condicional")
     ax.set_title("Cobertura condicional por segmento temporal")
-    ax.legend()
+    ax.legend(fontsize=8)
     ax.set_ylim(0, 1.05)
     plt.tight_layout()
 

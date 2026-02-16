@@ -101,7 +101,9 @@ class SPCI:
         all_quantiles = np.concatenate([lower_quantiles, upper_quantiles])
 
         # Una sola llamada batched al QRF
-        all_predictions = self.quantile_estimator.predict(x_tilde, all_quantiles.tolist())
+        all_predictions = self.quantile_estimator.predict(
+            x_tilde, all_quantiles.tolist()
+        )
         # shape: (1, 2*n_grid) → flatten
         all_predictions = all_predictions.flatten()
         q_lows = all_predictions[:n_grid]
