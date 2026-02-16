@@ -111,6 +111,7 @@ def run_single_dataset(dataset_name: str, config: dict) -> dict:
         "name": dataset_name,
         "coverage": cov,
         "average_width": width,
+        "y_test_std": float(np.std(Y_test)),
         "conditional_coverage": cond_cov,
         "bin_edges": bin_edges,
         "Y_test": Y_test,
@@ -132,13 +133,14 @@ def print_comparison_table(results: list[dict], alpha: float) -> None:
     print("=" * 60)
     print(f"SPCI Comparison (alpha={alpha}, target coverage={target:.0%})")
     print("=" * 60)
-    print(f"{'Dataset':<18} {'Coverage':>10} {'Avg Width':>12} {'Cond. Cov. Std':>16}")
+    print(f"{'Dataset':<18} {'Coverage':>10} {'Width/Std':>12} {'Cond. Cov. Std':>16}")
     print("-" * 60)
     for r in results:
         cond_std = np.std(r["conditional_coverage"])
+        norm_width = r["average_width"] / r["y_test_std"]
         print(
             f"{r['name']:<18} {r['coverage']:>10.4f} "
-            f"{r['average_width']:>12.4f} {cond_std:>16.4f}"
+            f"{norm_width:>12.4f} {cond_std:>16.4f}"
         )
     print("=" * 60)
 

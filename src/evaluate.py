@@ -114,7 +114,6 @@ def plot_comparison_bar(
     """
     names = [r["name"] for r in results]
     coverages = [r["coverage"] for r in results]
-    widths = [r["average_width"] for r in results]
     colors = ["tab:blue", "tab:orange", "tab:green", "tab:red"][:len(names)]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
@@ -131,11 +130,12 @@ def plot_comparison_bar(
         ax1.text(bar.get_x() + bar.get_width() / 2, val + 0.01, f"{val:.3f}",
                  ha="center", va="bottom", fontsize=10)
 
-    # Ancho promedio
-    bars2 = ax2.bar(names, widths, color=colors, alpha=0.8)
-    ax2.set_ylabel("Ancho promedio")
-    ax2.set_title("Ancho promedio de intervalos por dataset")
-    for bar, val in zip(bars2, widths):
+    # Ancho normalizado (width / std del target)
+    norm_widths = [r["average_width"] / r["y_test_std"] for r in results]
+    bars2 = ax2.bar(names, norm_widths, color=colors, alpha=0.8)
+    ax2.set_ylabel("Ancho / Std(Y)")
+    ax2.set_title("Ancho normalizado de intervalos por dataset")
+    for bar, val in zip(bars2, norm_widths):
         ax2.text(bar.get_x() + bar.get_width() / 2, val + 0.01, f"{val:.2f}",
                  ha="center", va="bottom", fontsize=10)
 
