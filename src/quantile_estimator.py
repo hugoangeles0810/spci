@@ -39,7 +39,18 @@ class QuantileEstimator:
         Returns:
             Self.
         """
-        raise NotImplementedError
+        X = np.asarray(X)
+        y = np.asarray(y)
+        if X.ndim != 2:
+            raise ValueError(f"X must be 2D, got {X.ndim}D.")
+        if X.shape[0] != y.shape[0]:
+            raise ValueError(
+                f"X and y must have the same number of samples, "
+                f"got {X.shape[0]} and {y.shape[0]}."
+            )
+        self.model.fit(X, y)
+        self._is_fitted = True
+        return self
 
     def predict(
         self, X: np.ndarray, quantiles: list[float] | np.ndarray
@@ -53,4 +64,9 @@ class QuantileEstimator:
         Returns:
             Array of shape (n_samples, len(quantiles)) with predicted quantiles.
         """
-        raise NotImplementedError
+        if not self._is_fitted:
+            raise RuntimeError("Model is not fitted yet. Call fit() first.")
+        X = np.asarray(X)
+        if isinstance(quantiles, np.ndarray):
+            quantiles = quantiles.tolist()
+        return self.model.predict(X, quantiles=quantiles)

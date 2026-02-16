@@ -4,7 +4,7 @@
 
 ## Resumen General
 
-El proyecto se encuentra en **fase de implementación (~35-40% completado)**. La estructura del proyecto, configuración, documentación y módulos esqueleto están listos. Los módulos de utilidades, evaluación parcial, carga de datos y **ensemble LOO** funcionan. Los algoritmos core restantes (QRF, SPCI) están definidos como interfaces pero **no implementados** (`NotImplementedError`).
+El proyecto se encuentra en **fase de implementación (~45-50% completado)**. La estructura del proyecto, configuración, documentación y módulos esqueleto están listos. Los módulos de utilidades, evaluación parcial, carga de datos, **ensemble LOO** y **estimador QRF** funcionan. El algoritmo core restante (SPCI) está definido como interfaz pero **no implementado** (`NotImplementedError`).
 
 ## Progreso por Componente
 
@@ -17,7 +17,7 @@ El proyecto se encuentra en **fase de implementación (~35-40% completado)**. La
 | Tests utils | `tests/test_utils.py` | 100% | ✅ 6 tests unitarios |
 | Carga de datos | `src/dataset.py` | 100% | ✅ 4 funciones implementadas |
 | Ensemble LOO | `src/ensemble.py` | 100% | ✅ `fit`, `predict`, `predict_loo` implementados |
-| Estimador QRF | `src/quantile_estimator.py` | 10% | ❌ Constructor OK, 2 métodos pendientes |
+| Estimador QRF | `src/quantile_estimator.py` | 100% | ✅ `fit`, `predict` implementados |
 | SPCI (core) | `src/spci.py` | 5% | ❌ Constructor OK, 4 métodos pendientes |
 | Evaluación | `src/evaluate.py` | 75% | ⚠️ Falta `conditional_coverage` |
 | Pipeline | `src/train.py` | 90% | ⚠️ Funcional, depende de módulos core |
@@ -64,9 +64,9 @@ El proyecto se encuentra en **fase de implementación (~35-40% completado)**. La
 - [x] `LOOEnsemblePredictor.predict(X)` - Predicción promedio del ensemble
 - [x] `LOOEnsemblePredictor.predict_loo(X, y)` - Predicciones LOO para residuos
 
-### 3. Estimador de cuantiles - `src/quantile_estimator.py`
-- [ ] `QuantileEstimator.fit(X, y)` - Entrenar Quantile Regression Forest
-- [ ] `QuantileEstimator.predict(X, quantiles)` - Predecir cuantiles condicionales
+### ~~3. Estimador de cuantiles - `src/quantile_estimator.py`~~ ✅
+- [x] `QuantileEstimator.fit(X, y)` - Entrenar Quantile Regression Forest (validación de inputs, marca _is_fitted)
+- [x] `QuantileEstimator.predict(X, quantiles)` - Predecir cuantiles condicionales (soporta list y ndarray)
 
 ### 4. Algoritmo SPCI - `src/spci.py`
 - [ ] `SPCI.fit(X_train, Y_train)` - Fase de entrenamiento (Algorithm 1, offline)
@@ -80,7 +80,7 @@ El proyecto se encuentra en **fase de implementación (~35-40% completado)**. La
 ### 6. Tests unitarios
 - [x] Tests para `src/dataset.py` - 18 tests (✅ all passing)
 - [ ] Tests para `src/ensemble.py`
-- [ ] Tests para `src/quantile_estimator.py`
+- [x] Tests para `src/quantile_estimator.py` - 8 tests (✅ all passing)
 - [ ] Tests para `src/spci.py`
 - [ ] Tests para `src/evaluate.py` (conditional_coverage)
 
