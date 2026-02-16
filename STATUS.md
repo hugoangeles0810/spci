@@ -4,7 +4,7 @@
 
 ## Resumen General
 
-El proyecto se encuentra en **fase de experimentación (~75% completado)**. Todos los módulos core están implementados y funcionales: ensemble LOO, estimador QRF, **algoritmo SPCI** y evaluación completa. El pipeline end-to-end (`python -m src.train`) ejecuta correctamente y produce intervalos de predicción con cobertura empírica ~84% en el dataset climate (target 90%).
+El proyecto se encuentra en **fase de experimentación (~85% completado)**. Todos los módulos core están implementados y funcionales: ensemble LOO, estimador QRF, **algoritmo SPCI** y evaluación completa. El pipeline end-to-end (`python -m src.train`) ejecuta SPCI en los **3 datasets** (climate, stock_djia, apple) y genera una **comparativa de resultados** con visualizaciones.
 
 ## Progreso por Componente
 
@@ -20,7 +20,7 @@ El proyecto se encuentra en **fase de experimentación (~75% completado)**. Todo
 | Estimador QRF | `src/quantile_estimator.py` | 100% | ✅ `fit`, `predict` implementados |
 | SPCI (core) | `src/spci.py` | 100% | ✅ `fit`, `predict_interval`, `update`, `run` implementados |
 | Evaluación | `src/evaluate.py` | 100% | ✅ Todas las funciones implementadas |
-| Pipeline | `src/train.py` | 100% | ✅ Funcional end-to-end |
+| Pipeline | `src/train.py` | 100% | ✅ Multi-dataset con comparativa |
 
 ## Pasos Completados
 
@@ -52,10 +52,20 @@ El proyecto se encuentra en **fase de experimentación (~75% completado)**. Todo
 - [x] `SPCI.update(Y_t, Y_pred)` - Actualiza historial de residuos
 - [x] `SPCI.run(X_test, Y_test)` - Loop secuencial completo sobre test set
 
-### Resultados preliminares (dataset climate)
-- Cobertura empírica: **83.9%** (target 90%)
-- Ancho promedio: **5.08**
-- Plot guardado en `outputs/climate_intervals.png`
+### Resultados preliminares (3 datasets)
+
+| Dataset | Cobertura | Ancho promedio | Cond. Cov. Std |
+|---------|-----------|----------------|----------------|
+| climate | **83.9%** | 5.08 | 0.078 |
+| stock_djia | **16.5%** | 2.80 | 0.243 |
+| apple | **49.7%** | 2.96 | 0.413 |
+
+- Target de cobertura: 90% (α=0.1)
+- Plots individuales: `outputs/{dataset}_intervals.png`
+- Plot comparativo: `outputs/comparison_metrics.png`
+- Cobertura condicional: `outputs/comparison_conditional_coverage.png`
+
+> **Nota**: La cobertura en datasets financieros (stock_djia, apple) es baja, lo que sugiere la necesidad de ajustar hiperparámetros o features para series con mayor volatilidad.
 
 ### Módulos completados previamente
 - [x] `src/dataset.py` - 4 funciones de carga/preprocesamiento
@@ -78,10 +88,10 @@ El proyecto se encuentra en **fase de experimentación (~75% completado)**. Todo
 - [ ] Tests para `src/evaluate.py` (conditional_coverage)
 
 ### 7. Experimentación
-- [ ] Ejecución de SPCI en los 3 datasets
-- [ ] Análisis de resultados (cobertura, ancho de intervalos, conditional coverage)
+- [x] Ejecución de SPCI en los 3 datasets
+- [x] Análisis de resultados (cobertura, ancho de intervalos, conditional coverage)
+- [x] Visualizaciones comparativas (barras de métricas + cobertura condicional)
 - [ ] Comparación con baselines (EnbPI, AdaptiveCI, split conformal)
-- [ ] Visualizaciones finales
 - [ ] Notebook de exploración por dataset
 
 ## Dependencias entre Componentes

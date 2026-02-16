@@ -14,6 +14,7 @@ qrf:
 
 # Configuración por dataset
 dataset: "climate"  # Opciones: climate, stock_djia, apple
+run_all: true  # Si true, ejecutar SPCI en los 3 datasets y generar comparativa
 
 datasets:
   climate:
